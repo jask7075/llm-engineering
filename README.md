@@ -13,6 +13,14 @@ The building blocks every neural network — and therefore every LLM — stands 
 | [neural-networks/](00-foundations/neural-networks/) | Perceptrons and activation functions, a multi-layer perceptron trained from scratch in NumPy (Fashion-MNIST), backpropagation, and the problems with gradient descent (vanishing / dying ReLU / exploding gradients + fixes). Plus a dedicated MNIST digit classifier in both NumPy and PyTorch. |
 | [optimization/](00-foundations/optimization/) | How models actually learn: gradient descent → SGD → momentum → learning-rate schedulers, with Adam/RMSProp references. |
 
+### [01-transformer-internals/](01-transformer-internals/)
+
+The input pipeline of a transformer — everything that happens to text *before* attention runs.
+
+| Folder | Covers |
+|--------|--------|
+| [tokenization/](01-transformer-internals/tokenization/) | Turning text into token IDs: a tour of real tokenizers (tiktoken/GPT, BERT) and the word/character/subword tradeoff, plus a **Byte Pair Encoding tokenizer built from scratch**. |
+
 ## Conventions
 
 - **Learn by building** — concepts are implemented from first principles before reaching for a framework.
