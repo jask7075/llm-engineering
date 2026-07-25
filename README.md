@@ -4,22 +4,22 @@ A ground-up journey into how large language models work — built one concept at
 
 ## Sections
 
-### [00-foundations/](00-foundations/)
+### [00-Foundations/](00-Foundations/)
 
 The building blocks every neural network — and therefore every LLM — stands on.
 
 | Folder | Covers |
 |--------|--------|
-| [neural-networks/](00-foundations/neural-networks/) | Perceptrons and activation functions, a multi-layer perceptron trained from scratch in NumPy (Fashion-MNIST), backpropagation, and the problems with gradient descent (vanishing / dying ReLU / exploding gradients + fixes). Plus a dedicated MNIST digit classifier in both NumPy and PyTorch. |
-| [optimization/](00-foundations/optimization/) | How models actually learn: gradient descent → SGD → momentum → learning-rate schedulers, with Adam/RMSProp references. |
+| [Neural-Networks/](00-Foundations/Neural-Networks/) | Perceptrons and activation functions, a multi-layer perceptron trained from scratch in NumPy (Fashion-MNIST), backpropagation, and the problems with gradient descent (vanishing / dying ReLU / exploding gradients + fixes). Plus a dedicated MNIST digit classifier in both NumPy and PyTorch. |
+| [Optimization/](00-Foundations/Optimization/) | How models actually learn: gradient descent → SGD → momentum → learning-rate schedulers, with Adam/RMSProp references. |
 
-### [01-transformer-internals/](01-transformer-internals/)
+### [01-Transformer-Internals/](01-Transformer-Internals/)
 
 The input pipeline of a transformer — everything that happens to text *before* attention runs.
 
 | Folder | Covers |
 |--------|--------|
-| [tokenization/](01-transformer-internals/tokenization/) | Turning text into token IDs: a tour of real tokenizers (tiktoken/GPT, BERT) and the word/character/subword tradeoff, plus a **Byte Pair Encoding tokenizer built from scratch**. |
+| [Tokenization/](01-Transformer-Internals/Tokenization/) | Turning text into token IDs: a tour of real tokenizers (tiktoken/GPT, BERT) and the word/character/subword tradeoff, plus a **Byte Pair Encoding tokenizer built from scratch**. |
 
 ## Conventions
 

@@ -4,10 +4,10 @@ How models actually learn — the algorithms that minimize a loss function by it
 
 | Folder | Contents |
 |--------|----------|
-| [gradient-descent/](gradient-descent/) | Gradient descent and its variants, from a 1-D toy problem to the optimizers used in practice (see below). |
-| [classical-methods/](classical-methods/) | Placeholder for non-gradient / classical optimization methods. |
+| [Gradient-Descent/](Gradient-Descent/) | Gradient descent and its variants, from a 1-D toy problem to the optimizers used in practice (see below). |
+| [Classical-Methods/](Classical-Methods/) | Placeholder for non-gradient / classical optimization methods. |
 
-## [gradient-descent.ipynb](gradient-descent/gradient-descent.ipynb)
+## [gradient-descent.ipynb](Gradient-Descent/gradient-descent.ipynb)
 
 A single notebook that grows one idea at a time:
 
