@@ -19,5 +19,4 @@ env/
 # Generated artifacts — reproduced by running the notebooks
 01-Transformer-Internals/Tokenization/BPE-From-Scratch/outputs/
 
-01-Transformer-Internals/Positional-Encoding/
 

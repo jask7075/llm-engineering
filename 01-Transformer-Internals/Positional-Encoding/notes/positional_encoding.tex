@@ -1,0 +1,127 @@
+% Positional Encoding — math notes. Compile standalone or \input into a doc.
+\documentclass{article}
+\usepackage{amsmath, amssymb}
+\begin{document}
+
+\section*{Phase 1 --- The binary odometer and its smooth twin}
+
+\paragraph{Binary counter.} Write position $p \in \{0,1,\dots,L-1\}$ in base 2.
+Bit $b$ of $p$ is
+\[
+  c_b(p) \;=\; \left\lfloor \frac{p}{2^{\,b}} \right\rfloor \bmod 2
+  \;=\; (p \gg b)\ \&\ 1 .
+\]
+Bit $b$ holds its value for $2^{b}$ consecutive positions, so it flips with
+period
+\[
+  T_b \;=\; 2^{\,b+1},
+  \qquad \text{(full cycle } 0\to1\to0\text{)} ,
+\]
+i.e.\ frequency $f_b = 1/T_b = 2^{-(b+1)}$. The frequencies form a
+\emph{geometric} ladder $f_0 : f_1 : f_2 : \dots = 1 : \tfrac12 : \tfrac14 :
+\dots$ --- the defining property of an odometer, where each wheel turns at a
+fixed multiple of the next.
+
+\paragraph{Smooth twin.} Replace the square wave of bit $b$ by the cosine of the
+same period $T_b = 2^{b+1}$:
+\[
+  s_b(p) \;=\; \cos\!\left(\frac{2\pi}{T_b}\, p\right)
+            \;=\; \cos\!\left(\frac{\pi\,p}{2^{\,b}}\right).
+\]
+Same geometric ladder of frequencies, but continuous and differentiable. This is
+exactly the sinusoidal positional encoding of Phase 2 with the base $2$ swapped
+for the paper's base $10000$:
+\[
+  \underbrace{\cos\!\left(\frac{p}{2^{\,b}}\right)}_{\text{Phase 1 toy}}
+  \quad\longrightarrow\quad
+  \underbrace{\sin\!\left(\frac{p}{10000^{\,2i/d}}\right),\
+              \cos\!\left(\frac{p}{10000^{\,2i/d}}\right)}_{\text{Phase 2, §3.5}} .
+\]
+In both, dimension index controls frequency geometrically; low dimensions tick
+fast (fine resolution), high dimensions tick slow (global position).
+
+\paragraph{Why locality is free.} For two nearby positions $p$ and $p+1$, only
+the low bits differ; all high bits agree. Hence high-frequency dimensions carry
+the fine ``how far apart'' signal while low-frequency dimensions agree, so the
+codes of neighbours stay close --- the property one-hot lacked.
+
+\section*{Phase 2 --- The sinusoidal encoding (§3.5)}
+
+For $i = 0,1,\dots,d/2-1$ define the geometric frequency
+\[
+  \omega_i \;=\; \frac{1}{10000^{\,2i/d}}
+            \;=\; \exp\!\Big( -\tfrac{2i}{d}\,\log 10000 \Big),
+\]
+and the encoding
+\[
+  \mathrm{PE}(p, 2i)   = \sin(\omega_i\, p), \qquad
+  \mathrm{PE}(p, 2i+1) = \cos(\omega_i\, p).
+\]
+
+\paragraph{Pairing.} Dimensions $2i$ and $2i{+}1$ share $\omega_i$ and hold the
+two coordinates of a unit vector,
+\[
+  \big(\sin(\omega_i p),\ \cos(\omega_i p)\big),
+  \qquad
+  \sin^2(\omega_i p) + \cos^2(\omega_i p) = 1,
+\]
+i.e.\ a single clock hand of angular speed $\omega_i$. This is what lets a shift
+$p \mapsto p+k$ act as a rotation (Phase 5).
+
+\paragraph{Stable vs.\ naive.} Algebraically $a^{x} = e^{x\log a}$, so
+\[
+  \frac{1}{10000^{2i/d}}
+  \;\equiv\;
+  e^{-(2i/d)\log 10000}.
+\]
+The exp-of-log form is preferred numerically; the integer-division pitfall is
+$\big\lfloor 2i/d \big\rfloor = 0$ for all $2i<d$, which collapses every
+$\omega_i$ to $1$.
+
+\paragraph{Frequency range.} Wavelengths $\lambda_i = 2\pi/\omega_i =
+2\pi\cdot 10000^{2i/d}$ sweep geometrically from $2\pi$ (i=0) up to
+$2\pi\cdot 10000$ (i=d/2-1).
+
+\section*{Phase 5 --- Shift is a rotation (the core)}
+
+Fix one frequency $\omega$ and write the clock hand at position $p$ as
+$\mathbf{v}(p) = \big(\sin\omega p,\ \cos\omega p\big)^\top$. Angle addition:
+\[
+  \sin\omega(p{+}k) =  \cos(\omega k)\sin\omega p + \sin(\omega k)\cos\omega p,
+  \quad
+  \cos\omega(p{+}k) = -\sin(\omega k)\sin\omega p + \cos(\omega k)\cos\omega p,
+\]
+so
+\[
+  \mathbf{v}(p+k) \;=\; M_\omega(k)\,\mathbf{v}(p),
+  \qquad
+  M_\omega(k) =
+  \begin{pmatrix} \cos\omega k & \sin\omega k \\[2pt]
+                  -\sin\omega k & \cos\omega k \end{pmatrix}.
+\]
+$M_\omega(k)$ contains $k$ and $\omega$ only --- \emph{not} $p$. Stacking all
+frequencies, the full encoding obeys
+\[
+  \mathrm{PE}(p+k) = M(k)\,\mathrm{PE}(p),
+  \qquad
+  M(k) = \bigoplus_{i} M_{\omega_i}(k)
+  \quad(\text{block diagonal, orthogonal, } \det = 1).
+\]
+One linear map, the same for every $p$. This is why a learned linear attention
+projection can express ``attend $k$ steps back'' as a fixed transform.
+
+\paragraph{Dot product depends only on the gap.} Because each pair is a unit
+vector and shares its frequency across the $\sin/\cos$ partners,
+\[
+  \mathrm{PE}(a)\cdot\mathrm{PE}(b)
+  = \sum_i \big[\sin\omega_i a \sin\omega_i b + \cos\omega_i a \cos\omega_i b\big]
+  = \sum_i \cos\!\big(\omega_i (a-b)\big).
+\]
+The right-hand side is a function of $a-b$ \emph{alone}. So the geometric
+similarity of two positions is exactly a kernel of their distance --- peaked at
+$a=b$, decaying with $|a-b|$ --- independent of where the pair sits. (With
+learned $W_Q, W_K$ inserted the dependence becomes ``mainly'' rather than
+``exactly'' on the gap, but the relative structure is what the model gets to
+exploit.)
+
+\end{document}

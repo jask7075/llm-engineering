@@ -1,0 +1,17 @@
+# virtual environments (disposable — rebuild from pyproject.toml)
+.venv/
+venv/
+env/
+
+# python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# build artifacts
+*.egg-info/
+build/
+dist/
+
+# generated figures from the demos, let's push it to show the results.
+#*.png
